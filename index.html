@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <title>Kalender Kegiatan IKA SMANSAKURA 2026–2029</title>
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #1b6d82;
+      --accent: #e36414;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --prog: #b45309;
+      --prog-bg: #fef3c7;
+      --todo: #475569;
+      --todo-bg: #f1f5f9;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 76, 92, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 18px 16px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    header p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .mode-banner {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+    }
+    .stat-card.ok { border-left-color: var(--ok); }
+    .stat-card.prog { border-left-color: var(--accent); }
+    .stat-card.pct { border-left-color: #2563eb; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .toolbar input, .toolbar select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+      flex: 1;
+      min-width: 140px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .cal-title { font-size: 1.05rem; font-weight: 700; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day-name {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      min-height: 62px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--accent); background: #fff7ed; }
+    .cal-cell.selected { border: 2px solid var(--primary); }
+    .cal-num { font-size: 0.75rem; font-weight: 700; }
+    .cal-dot {
+      font-size: 0.62rem;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-dot.ok { background: var(--ok); }
+    .cal-dot.prog { background: var(--accent); }
+
+    .prog-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .prog-bidang {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .prog-title { font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.todo { background: var(--todo-bg); color: var(--todo); }
+    .badge.prog { background: var(--prog-bg); color: var(--prog); }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .prog-desc { font-size: 0.82rem; color: #334155; margin: 6px 0; }
+    .prog-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s;
+    }
+    .progress-fill.ok { background: var(--ok); }
+    .progress-fill.prog { background: var(--accent); }
+    .prog-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .doc-link-box {
+      font-size: 0.78rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    .doc-link-box a {
+      color: #1d4ed8;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .doc-link-box a:hover { text-decoration: underline; }
+
+    .roadmap-group { margin-bottom: 14px; }
+    .roadmap-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .roadmap-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.82rem;
+    }
+    .hidden { display: none !important; }
+    .small-note { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Kalender &amp; Monitoring Program Kerja IKA SMANSAKURA</h1>
+      <p>Periode 2026–2029 &bull; Sekretariat: Aula Sanggar Seni Wamboule, Desa Wamboule, Kec. Kulisusu Utara, Kab. Buton Utara, Sulawesi Tenggara</p>
+      <div class="mode-banner" id="modeBanner">Mode Baca-Saja (Pemantauan Alumni)</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Program</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card ok">
+        <div class="stat-label">Selesai</div>
+        <div class="stat-value" id="statOk">0</div>
+      </div>
+      <div class="stat-card prog">
+        <div class="stat-label">Berjalan</div>
+        <div class="stat-value" id="statProg">0</div>
+      </div>
+      <div class="stat-card pct">
+        <div class="stat-label">Rata-rata Progres</div>
+        <div class="stat-value" id="statPct">0%</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="calendar">Kalender</button>
+      <button class="tab-btn" data-tab="list">Daftar &amp; Progres</button>
+      <button class="tab-btn" data-tab="roadmap">Lini Masa 2026–2029</button>
+      <button class="tab-btn" data-tab="data">Unduh &amp; Sumber Data</button>
+    </nav>
+
+    <section id="tab-calendar" class="card">
+      <div class="cal-header">
+        <button class="btn btn-outline" id="prevMonth">&larr;</button>
+        <div class="cal-title" id="calTitle">Bulan Tahun</div>
+        <button class="btn btn-outline" id="nextMonth">&rarr;</button>
+      </div>
+      <div class="cal-grid" id="calDayNames"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:0.9rem;" id="selectedDateLabel">Agenda Bulan Ini</strong>
+        </div>
+        <div id="calendarDayEvents"></div>
+      </div>
+    </section>
+
+    <section id="tab-list" class="hidden">
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Cari program, PIC, atau bidang..." />
+        <select id="filterBidang"><option value="">Semua Bidang</option></select>
+        <select id="filterStatus">
+          <option value="">Semua Status</option>
+          <option value="Belum Dimulai">Belum Dimulai</option>
+          <option value="Berjalan">Berjalan</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </div>
+      <div id="listContainer"></div>
+    </section>
+
+    <section id="tab-roadmap" class="card hidden">
+      <h3 style="font-size:1rem;margin-bottom:10px;color:var(--primary);">Lini Masa Program Kerja Per Bidang (2026–2029)</h3>
+      <div id="roadmapContainer"></div>
+    </section>
+
+    <section id="tab-data" class="card hidden">
+      <h3 style="font-size:1rem;margin-bottom:8px;color:var(--primary);">Unduh Rekap &amp; Informasi Data</h3>
+      <p class="small-note" style="margin-bottom:12px;">
+        Halaman publik ini berjalan dalam <strong>mode baca-saja</strong> agar data tetap terjaga. Pembaruan progres dilakukan oleh pengurus melalui file <code>data.json</code> di repositori GitHub.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="exportJSON()">Export JSON</button>
+        <button class="btn btn-accent" onclick="exportCSV()">Export CSV (Excel)</button>
+      </div>
+      <div class="small-note" id="dataSourceNote">
+        Sumber data awal: Berita Acara Rapat Kerja Pengurus IKA SMANSAKURA Periode 2026–2029 (10 Bidang/Kesekretariatan, 30 Program Kerja).
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const READ_ONLY = true;
+    const STORAGE_KEY = "ika_smansakura_proker_readonly_v1";
+    const DATA_URL = "./data.json";
+
+    const BIDANG_LIST = [
+      "Kesekretariatan",
+      "Bidang Alumni dan Keanggotaan",
+      "Bidang Keorganisasian",
+      "Bidang Sosial, Olahraga dan Seni Budaya",
+      "Bidang Kesehatan",
+      "Bidang Hubungan Masyarakat, Antar Lembaga dan Publikasi",
+      "Bidang Hukum dan Advokasi",
+      "Bidang Pendidikan Agama dan Pengembangan Karakter",
+      "Bidang Pengembangan Potensi dan Kreatif",
+      "Bidang Koordinasi Alumni"
+    ];
+
+    const DEFAULT_DATA = [
+      { id: "p1", bidang: "Kesekretariatan", nama: "Penataan Administrasi dan Sekretariat", sasaran: "Mewujudkan tata kelola arsip digital/fisik, atribut persuratan resmi, dan optimalisasi fungsi sekretariat.", waktuTeks: "Berkelanjutan (2026-2029)", tanggal: "2027-01-10", status: "Berjalan", progres: 20, pic: "Sekretariat", catatan: "" },
+      { id: "p2", bidang: "Kesekretariatan", nama: "Sistem Keuangan Transparan dan Kas Organisasi", sasaran: "Rekening resmi organisasi, pengelolaan kas/iuran sukarela dan laporan keuangan tiap semester.", waktuTeks: "Berkelanjutan (2026-2029)", tanggal: "2027-01-15", status: "Berjalan", progres: 15, pic: "Bendahara", catatan: "" },
+      { id: "p3", bidang: "Kesekretariatan", nama: "Rapat Koordinasi dan Evaluasi Triwulanan", sasaran: "Memantau capaian program dan memecahkan hambatan pelaksanaan.", waktuTeks: "Berkelanjutan (2026-2029)", tanggal: "2027-03-20", status: "Belum Dimulai", progres: 0, pic: "Pengurus Inti", catatan: "" },
+      { id: "p4", bidang: "Bidang Alumni dan Keanggotaan", nama: "Sensus dan Database Alumni Digital", sasaran: "Menghimpun data valid alumni meliputi domisili, profesi dan kontak aktif.", waktuTeks: "Sesudah Rapat Kerja", tanggal: "2027-01-05", status: "Belum Dimulai", progres: 0, pic: "Bidang Alumni", catatan: "" },
+      { id: "p5", bidang: "Bidang Alumni dan Keanggotaan", nama: "Penerbitan Kartu Tanda Anggota (KTA) Digital", sasaran: "Memperkuat identitas keanggotaan dan mempermudah akses layanan maupun jaringan antaralumni.", waktuTeks: "Semester II (2027)", tanggal: "2027-07-15", status: "Belum Dimulai", progres: 0, pic: "Bidang Alumni", catatan: "" },
+      { id: "p6", bidang: "Bidang Alumni dan Keanggotaan", nama: "Penyambutan Lulusan Baru", sasaran: "Mengenalkan IKA SMANSAKURA kepada siswa kelas XII menjelang kelulusan agar langsung terdata sebagai anggota baru.", waktuTeks: "Bulan 1 (2027)", tanggal: "2027-01-25", status: "Belum Dimulai", progres: 0, pic: "Bidang Alumni", catatan: "" },
+      { id: "p7", bidang: "Bidang Keorganisasian", nama: "Sosialisasi AD/ART dan Tata Kerja Organisasi", sasaran: "Menyamakan pemahaman seluruh pengurus terhadap aturan dasar organisasi.", waktuTeks: "Triwulan I (2027)", tanggal: "2027-02-14", status: "Belum Dimulai", progres: 0, pic: "Bidang Keorganisasian", catatan: "" },
+      { id: "p8", bidang: "Bidang Keorganisasian", nama: "Pembentukan Koordinator Wilayah (Korwil)", sasaran: "Membentuk simpul koordinasi di daerah perantauan utama (Kendari, Baubau, Makassar, dll.).", waktuTeks: "Setelah selesai Sensus alumni", tanggal: "2027-06-20", status: "Belum Dimulai", progres: 0, pic: "Bidang Keorganisasian", catatan: "" },
+      { id: "p9", bidang: "Bidang Keorganisasian", nama: "Monitoring Kinerja, Persiapan Mubes Istimewa dan Mubes Ke-III", sasaran: "Mengevaluasi keaktifan bidang secara berkala, menyiapkan perangkat Mubes Istimewa dan Mubes ke-III di akhir periode.", waktuTeks: "Tahunan, Bulan 1–6 (2027), 2029", tanggal: "2027-06-30", status: "Belum Dimulai", progres: 0, pic: "Bidang Keorganisasian", catatan: "" },
+      { id: "p10", bidang: "Bidang Sosial, Olahraga dan Seni Budaya", nama: "IKA SMANSAKURA Peduli", sasaran: "Aksi solidaritas dan penggalangan dana cepat saat terjadi musibah, bencana alam, atau kedukaan.", waktuTeks: "Insidental/Situasional", tanggal: "2027-01-20", status: "Belum Dimulai", progres: 0, pic: "Bidang Sosial", catatan: "" },
+      { id: "p11", bidang: "Bidang Sosial, Olahraga dan Seni Budaya", nama: "Bakti Sosial dan Santunan Ramadan", sasaran: "Kegiatan sosial lainnya dan menyalurkan paket sembako dan santunan bagi anak yatim dan warga tidak mampu.", waktuTeks: "Setiap bulan Ramadan", tanggal: "2027-02-20", status: "Belum Dimulai", progres: 0, pic: "Bidang Sosial", catatan: "" },
+      { id: "p12", bidang: "Bidang Sosial, Olahraga dan Seni Budaya", nama: "Turnamen Olahraga, Pentas Seni Budaya", sasaran: "Mempererat keakraban lintas angkatan melalui pertandingan persahabatan cabor populer dan melestarikan kesenian daerah.", waktuTeks: "Tahun 2027 dan 2029", tanggal: "2027-08-17", status: "Belum Dimulai", progres: 0, pic: "Bidang Sosial", catatan: "" },
+      { id: "p13", bidang: "Bidang Kesehatan", nama: "Bakti Sosial Kesehatan dan Donor Darah", sasaran: "Pemeriksaan kesehatan gratis (tensi, gula darah, kolesterol) dan aksi donor darah bersama Puskesmas/RSUD Kab. Buton Utara.", waktuTeks: "1 kali setahun", tanggal: "2027-05-15", status: "Belum Dimulai", progres: 0, pic: "Bidang Kesehatan", catatan: "" },
+      { id: "p14", bidang: "Bidang Kesehatan", nama: "Edukasi Kesehatan Remaja di Sekolah", sasaran: "Penyuluhan kesehatan reproduksi, gizi remaja, bahaya narkotika, serta pencegahan stunting sejak dini.", waktuTeks: "Semester ganjil/genap", tanggal: "2027-09-10", status: "Belum Dimulai", progres: 0, pic: "Bidang Kesehatan", catatan: "" },
+      { id: "p15", bidang: "Bidang Kesehatan", nama: "Jaringan Informasi dan Rujukan Medis Alumni", sasaran: "Menghubungkan alumni yang membutuhkan konsultasi atau pendampingan akses layanan kesehatan dengan tenaga medis.", waktuTeks: "Berkelanjutan (2026-2029)", tanggal: "2027-01-12", status: "Belum Dimulai", progres: 0, pic: "Bidang Kesehatan", catatan: "" },
+      { id: "p16", bidang: "Bidang Hubungan Masyarakat, Antar Lembaga dan Publikasi", nama: "Pengelolaan Media Sosial, Kanal Informasi dan Buletin Organisasi", sasaran: "Mengaktifkan akun resmi media sosial IKA SMANSAKURA sebagai pusat informasi kegiatan dan profil alumni.", waktuTeks: "Berkelanjutan (2026-2029)", tanggal: "2027-01-08", status: "Berjalan", progres: 10, pic: "Bidang Humas", catatan: "" },
+      { id: "p17", bidang: "Bidang Hubungan Masyarakat, Antar Lembaga dan Publikasi", nama: "Silaturahmi dan Kemitraan Kelembagaan", sasaran: "Membangun sinergi program dengan Pihak Sekolah, Komite, Pemerintah Kec. Kulisusu Utara dan Pemkab Buton Utara.", waktuTeks: "Berkala", tanggal: "2027-04-12", status: "Belum Dimulai", progres: 0, pic: "Bidang Humas", catatan: "" },
+      { id: "p18", bidang: "Bidang Hubungan Masyarakat, Antar Lembaga dan Publikasi", nama: "Dokumentasi dan Liputan Kegiatan", sasaran: "Mendokumentasikan seluruh agenda organisasi dalam bentuk foto, video dan rilis berita.", waktuTeks: "Setiap Kegiatan", tanggal: "2027-01-30", status: "Belum Dimulai", progres: 0, pic: "Bidang Humas", catatan: "" },
+      { id: "p19", bidang: "Bidang Hukum dan Advokasi", nama: "Pos Konsultasi dan Pendampingan Hukum Gratis", sasaran: "Layanan konsultasi hukum non-litigasi bagi alumni dan warga kurang mampu.", waktuTeks: "Berkelanjutan (2026-2029)", tanggal: "2027-01-18", status: "Belum Dimulai", progres: 0, pic: "Bidang Hukum", catatan: "" },
+      { id: "p20", bidang: "Bidang Hukum dan Advokasi", nama: "Penyuluhan Sadar Hukum di Sekolah", sasaran: "Edukasi hukum praktis bagi pelajar mengenai etika medsos, pencegahan perundungan, lalu lintas, dan narkoba.", waktuTeks: "1 kali setahun", tanggal: "2027-10-14", status: "Belum Dimulai", progres: 0, pic: "Bidang Hukum", catatan: "" },
+      { id: "p21", bidang: "Bidang Hukum dan Advokasi", nama: "Penguatan Legalitas Organisasi", sasaran: "Mengawal kelengkapan administrasi (akta notaris dan pencatatan pada instansi terkait).", waktuTeks: "Sesudah Musyawarah Istimewa", tanggal: "2027-07-30", status: "Belum Dimulai", progres: 0, pic: "Bidang Hukum", catatan: "" },
+      { id: "p22", bidang: "Bidang Pendidikan Agama dan Pengembangan Karakt

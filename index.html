@@ -31,6 +31,7 @@
       color: var(--text);
       line-height: 1.45;
       padding-bottom: 40px;
+      overflow-x:hidden;
     }
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-light));
@@ -152,6 +153,7 @@
       padding: 14px;
       box-shadow: var(--shadow);
       margin-bottom: 12px;
+      overflow-x:hidden;
     }
 
     .cal-header {
@@ -163,8 +165,9 @@
     .cal-title { font-size: 1.05rem; font-weight: 700; }
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0,1fr));
       gap: 4px;
+      widht:100%;
     }
     .cal-day-name {
       text-align: center;
@@ -174,6 +177,7 @@
       padding: 4px 0;
     }
     .cal-cell {
+      min-widht:0;
       min-height: 62px;
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -183,12 +187,17 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      overflow:hidden;
     }
     .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-cell.today { border-color: var(--accent); background: #fff7ed; }
     .cal-cell.selected { border: 2px solid var(--primary); }
     .cal-num { font-size: 0.75rem; font-weight: 700; }
     .cal-dot {
+      display:block;
+      widht:100%;
+      max-widht:100%;
+      min-widht:0;
       font-size: 0.62rem;
       padding: 1px 4px;
       border-radius: 4px;
